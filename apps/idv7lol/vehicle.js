@@ -39,6 +39,13 @@ const {
   cruiseHudOf,
 } = require('./signals');
 const { FuelGauge, CarAwake, RefuelTrip, parseTank } = require('./fuel');
+const {
+  hybridModeOf,
+  hvBatteryTempOf,
+  hvVoltageOf,
+  electricRangeOf,
+  EDriveLink,
+} = require('./phev');
 
 /** The engine unit's fuel level: OBD-II PID 2F, A x 100 / 255 (a public standard, no BMW table). */
 const FUEL_OBD = {
@@ -319,6 +326,9 @@ function startVehicle(ctx, opts) {
   const flag = (id, v) => {
     if (v !== null) store.set(id, v);
   };
+  // a plug-in hybrid's slow fields (phev.js), sent on change only: published again each second while live
+  const phev = { 'hybrid.battery.temp': null, 'hybrid.battery.voltage': null, rangeRaw: null };
+  const edrive = new EDriveLink(store, ctx.log);
   const extra = {
     'de.bmw.infotainment.KombiIF': {
       statusRangeTankStatus: (v) => {
@@ -340,6 +350,24 @@ function startVehicle(ctx, opts) {
       statusMenuCCMessage: (v) => {
         seen('statusMenuCCMessage', v);
         if (opts && opts.onCheckControl) opts.onCheckControl(v);
+      },
+      displayRangeElectricVehicle: (v) => {
+        calibrate('displayRangeElectricVehicle', v);
+        phev.rangeRaw = v;
+      },
+    },
+    'de.bmw.infotainment.drivingexcitement.Efficiencytainment2': {
+      statusBatteryTemperature: (v) => {
+        calibrate('statusBatteryTemperature', v);
+        phev['hybrid.battery.temp'] = hvBatteryTempOf(v);
+      },
+      // shares of the electric drive's and the recuperation's most, scaling not known yet: log only
+      statusPowerRelativHybrid: (v) => calibrate('statusPowerRelativHybrid', v),
+    },
+    'de.bmw.infotainment.lsc.LSCDataSink': {
+      statusHighVoltageStorage: (v) => {
+        calibrate('statusHighVoltageStorage', v);
+        phev['hybrid.battery.voltage'] = hvVoltageOf(v);
       },
     },
     'de.bmw.body.Light': {
@@ -419,6 +447,7 @@ function startVehicle(ctx, opts) {
       },
       statusFESVehicleDynamicSwitchHMI: (v) => {
         seen('statusFESVehicleDynamicSwitchHMI', v);
+        flag('hybrid.mode', hybridModeOf(v));
         const m = mDriveMode ? null : driveModeOf(v);
         if (m) {
           store.set('drive.mode', m);
@@ -557,6 +586,13 @@ function startVehicle(ctx, opts) {
       );
     }
     if (on) fuel.ask(now);
+    // a plug-in hybrid (phev.js): the charge and power from eDrive only while the car is on, so the
+    // battery unit is not asked while it sleeps; the slow fields again as fresh while the car talks
+    edrive.tick(now, on);
+    for (const id of ['hybrid.battery.temp', 'hybrid.battery.voltage'])
+      if (phev[id] !== null) store.set(id, phev[id], now);
+    const erange = electricRangeOf(phev.rangeRaw, carUnits && carUnits.speed === 'mph');
+    if (erange !== null) store.set('hybrid.electric.range', erange, now);
     fuel.gauge.tick(now);
     if (tank) {
       if (tank.litres !== null) store.set('fuel.volume', tank.litres, now);

@@ -35,7 +35,8 @@ class SignalStore {
 /**
  * FES.statusFESVehicleDynamicSwitchHMI.actualValueModeDrivingExperience, by name or wire number,
  * to the catalog's enum (as the kit's own apps read it: live_data/signals.js, ambient_config). The
- * catalog has no hybrid or electric mode: a plug-in hybrid's Hybrid and Electric read as COMFORT.
+ * catalog has no hybrid or electric mode: a plug-in hybrid's Hybrid and Electric read as COMFORT
+ * (and as HYBRID / ELECTRIC / BATTERY_CONTROL in hybrid.mode, phev.js).
  * 0 and 61-63 carry no mode.
  */
 const MODE_BY_KEY = {
@@ -58,6 +59,7 @@ const MODE_BY_KEY = {
   PHEV_HYBRID_COMFORT: 'COMFORT',
   PHEV_ELECTRIC_STANDARD: 'COMFORT',
   PHEV_ELECTRIC_INDIVIDUAL: 'COMFORT',
+  PHEV_BATTERYCONTROL: 'COMFORT',
   1: 'SPORT',
   2: 'SPORT_PLUS',
   3: 'SPORT',
@@ -75,6 +77,7 @@ const MODE_BY_KEY = {
   19: 'COMFORT',
   20: 'COMFORT',
   21: 'COMFORT',
+  22: 'COMFORT',
   23: 'SPORT_PLUS',
   28: 'SPORT',
 };

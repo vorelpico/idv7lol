@@ -56,7 +56,17 @@
       "statusRangeTankStatus": "rs",
       "statusBordcomputerTravelData": "rs",
       "statusBordcomputerAverage": "rs",
-      "statusMenuCCMessage": "rs"
+      "statusMenuCCMessage": "rs",
+      "displayRangeElectricVehicle": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.Efficiencytainment2": {
+      "_optional": "a plug-in hybrid's HV battery temperature and the eDRIVE needle (raw, in the log)",
+      "statusBatteryTemperature": "rs",
+      "statusPowerRelativHybrid": "rs"
+    },
+    "de.bmw.infotainment.lsc.LSCDataSink": {
+      "_optional": "a plug-in hybrid's HV battery voltage",
+      "statusHighVoltageStorage": "s"
     },
     "de.bmw.body.Light": {
       "_optional": "the turn signals, low and high beam and the rear fog light",
