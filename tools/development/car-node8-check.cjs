@@ -22,6 +22,7 @@ const spec = JSON.parse(fs.readFileSync(path.join(APP, 'app.json'), 'utf8'));
 // Loaded only to prove they parse and initialise on this Node.
 load('cluster_render_client.js');
 load('signals.js');
+load('phev.js');
 load('conditions.js');
 load('text.js');
 load('units.js');

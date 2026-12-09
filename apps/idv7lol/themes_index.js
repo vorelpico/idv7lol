@@ -3,6 +3,17 @@
 module.exports = {
   "themes": [
     {
+      "id": "cz-hybrid-daily",
+      "name": "Hybrid Daily",
+      "module": "theme_cz_hybrid_daily",
+      "palettes": [
+        "night",
+        "sport",
+        "eco"
+      ],
+      "thumb": "thumb_cz_hybrid_daily.wad"
+    },
+    {
       "id": "idv7lol-giallo",
       "name": "IDV7LOL Giallo",
       "module": "theme_idv7lol_giallo",

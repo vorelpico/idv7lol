@@ -38,6 +38,7 @@ async function writeFormatted(path: string, text: string): Promise<void> {
  * Every other theme reaches the car from the Studio or the site, on a USB stick.
  */
 const BUNDLED = [
+  'cz-hybrid-daily',
   'giallo',
   'lily-pad',
   'map-view',
@@ -64,7 +65,7 @@ const BUNDLED = [
  */
 const DISK_BUDGET = 12 * 1024 * 1024;
 /** The theme a new install starts with. */
-const DEFAULT_THEME = 'idv7lol-modern';
+const DEFAULT_THEME = 'cz-hybrid-daily';
 const THEME_DIRS = BUNDLED.filter((d) => {
   const there = existsSync(join('themes', d, 'theme.json'));
   if (!there) console.error(`FAIL themes/${d}: no theme.json`);

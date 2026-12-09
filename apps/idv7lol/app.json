@@ -123,8 +123,9 @@
       "key": "clusterTheme",
       "label": "Theme",
       "type": "choice",
-      "default": "idv7lol-modern",
+      "default": "cz-hybrid-daily",
       "options": [
+        ["cz-hybrid-daily", "Hybrid Daily"],
         ["idv7lol-giallo", "IDV7LOL Giallo"],
         ["idv7lol-lily-pad", "Lily Pad"],
         ["idv7lol-map-view", "IDV7LOL Map View"],
@@ -150,15 +151,15 @@
       "default": "auto",
       "options": [
         ["auto", "Automatic (driving mode)"],
+        ["night", "Palette: night"],
+        ["sport", "Palette: sport"],
+        ["eco", "Palette: eco"],
         ["giallo", "Palette: giallo"],
         ["nero", "Palette: nero"],
         ["pond", "Palette: pond"],
         ["firefly", "Palette: firefly"],
         ["toxic", "Palette: toxic"],
         ["lotus", "Palette: lotus"],
-        ["night", "Palette: night"],
-        ["sport", "Palette: sport"],
-        ["eco", "Palette: eco"],
         ["neon", "Palette: neon"],
         ["blood", "Palette: blood"],
         ["acid", "Palette: acid"],
@@ -181,6 +182,7 @@
       "options": [
         ["theme", "Same as Theme"],
         ["factory", "BMW original (factory cluster)"],
+        ["cz-hybrid-daily", "Hybrid Daily"],
         ["idv7lol-giallo", "IDV7LOL Giallo"],
         ["idv7lol-lily-pad", "Lily Pad"],
         ["idv7lol-map-view", "IDV7LOL Map View"],
@@ -207,6 +209,7 @@
       "options": [
         ["theme", "Same as Theme"],
         ["factory", "BMW original (factory cluster)"],
+        ["cz-hybrid-daily", "Hybrid Daily"],
         ["idv7lol-giallo", "IDV7LOL Giallo"],
         ["idv7lol-lily-pad", "Lily Pad"],
         ["idv7lol-map-view", "IDV7LOL Map View"],
@@ -233,6 +236,7 @@
       "options": [
         ["theme", "Same as Theme"],
         ["factory", "BMW original (factory cluster)"],
+        ["cz-hybrid-daily", "Hybrid Daily"],
         ["idv7lol-giallo", "IDV7LOL Giallo"],
         ["idv7lol-lily-pad", "Lily Pad"],
         ["idv7lol-map-view", "IDV7LOL Map View"],
@@ -259,6 +263,7 @@
       "options": [
         ["theme", "Same as Theme"],
         ["factory", "BMW original (factory cluster)"],
+        ["cz-hybrid-daily", "Hybrid Daily"],
         ["idv7lol-giallo", "IDV7LOL Giallo"],
         ["idv7lol-lily-pad", "Lily Pad"],
         ["idv7lol-map-view", "IDV7LOL Map View"],
@@ -285,6 +290,7 @@
       "options": [
         ["theme", "Same as Theme"],
         ["factory", "BMW original (factory cluster)"],
+        ["cz-hybrid-daily", "Hybrid Daily"],
         ["idv7lol-giallo", "IDV7LOL Giallo"],
         ["idv7lol-lily-pad", "Lily Pad"],
         ["idv7lol-map-view", "IDV7LOL Map View"],
@@ -311,6 +317,7 @@
       "options": [
         ["theme", "Same as Theme"],
         ["factory", "BMW original (factory cluster)"],
+        ["cz-hybrid-daily", "Hybrid Daily"],
         ["idv7lol-giallo", "IDV7LOL Giallo"],
         ["idv7lol-lily-pad", "Lily Pad"],
         ["idv7lol-map-view", "IDV7LOL Map View"],
