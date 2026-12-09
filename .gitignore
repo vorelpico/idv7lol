@@ -44,3 +44,6 @@ bmw-sdk/
 # Local scratch
 .scratch/
 apps/studio/dist/
+
+# Soukromé provozní poznámky ke konkrétnímu autu (nepatří do veřejného repa)
+docs/cz/POKRACOVANI.md
