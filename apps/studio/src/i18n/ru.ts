@@ -276,6 +276,9 @@ export const ru: Dictionary = {
     distributeV: 'Распределить по вертикали',
   },
   sim: {
+    hybridMode: 'Режим eDrive',
+    charging: 'Зарядка',
+    chargingHint: 'Имитация зарядного кабеля: заряжает только в P на месте',
     filter: 'фильтр…',
     usedByTheme: 'используются темой',
     scenario: 'Сценарий',

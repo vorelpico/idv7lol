@@ -274,6 +274,9 @@ export const ja: Dictionary = {
     distributeV: '上下に均等配置',
   },
   sim: {
+    hybridMode: 'eDrive モード',
+    charging: '充電',
+    chargingHint: '充電ケーブルのシミュレーション：停車中の P でのみ充電します',
     filter: 'フィルター…',
     usedByTheme: 'テーマで使用中',
     scenario: 'シナリオ',

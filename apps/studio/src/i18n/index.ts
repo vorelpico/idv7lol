@@ -1,4 +1,5 @@
 import { en, type Dictionary } from './en.js';
+import { CS_FIELD_LABELS, CS_PROFILES, CS_SCENARIOS, cs } from './cs.js';
 import { ES_FIELD_LABELS, ES_PROFILES, ES_SCENARIOS, es } from './es.js';
 import { JA_FIELD_LABELS, JA_PROFILES, JA_SCENARIOS, ja } from './ja.js';
 import { RU_FIELD_LABELS, RU_PROFILES, RU_SCENARIOS, ru } from './ru.js';
@@ -7,7 +8,7 @@ import type { Lang } from './languages.js';
 import { useUiStore } from '../store/ui.js';
 
 export { LANGUAGES, systemLang, type Lang } from './languages.js';
-export const DICTIONARIES: Record<Lang, Dictionary> = { en, es, ru, ja, zh };
+export const DICTIONARIES: Record<Lang, Dictionary> = { en, cs, es, ru, ja, zh };
 
 /** Names the Studio takes from other packages, in English there: Inspector fields, scenarios, profiles. */
 interface Extras {
@@ -16,6 +17,7 @@ interface Extras {
   profiles: Record<string, string>;
 }
 export const EXTRAS: Partial<Record<Lang, Extras>> = {
+  cs: { fields: CS_FIELD_LABELS, scenarios: CS_SCENARIOS, profiles: CS_PROFILES },
   es: { fields: ES_FIELD_LABELS, scenarios: ES_SCENARIOS, profiles: ES_PROFILES },
   ru: { fields: RU_FIELD_LABELS, scenarios: RU_SCENARIOS, profiles: RU_PROFILES },
   ja: { fields: JA_FIELD_LABELS, scenarios: JA_SCENARIOS, profiles: JA_PROFILES },

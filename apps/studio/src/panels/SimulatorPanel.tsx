@@ -38,6 +38,8 @@ async function openDrive(t: ReturnType<typeof useT>): Promise<void> {
 }
 
 const DRIVE_MODES = ['ECO_PRO', 'COMFORT', 'SPORT', 'SPORT_PLUS', 'ADAPTIVE', 'TRACK'];
+/** The simulated plug-in hybrid's eDrive modes (catalog hybrid.mode); they change no real car. */
+const HYBRID_MODES = ['HYBRID', 'ELECTRIC', 'SPORT', 'BATTERY_CONTROL'] as const;
 
 export function SimulatorPanel(): JSX.Element {
   const t = useT();
@@ -270,6 +272,31 @@ export function SimulatorPanel(): JSX.Element {
             ))}
           </select>
         </div>
+        {simulator.model.params.phev && (
+          <div className="sim-row">
+            <span>{t('sim.hybridMode')}</span>
+            <select
+              value={inputs.hybridMode}
+              onChange={(e) =>
+                sim.setInputs({ hybridMode: e.target.value as typeof inputs.hybridMode })
+              }
+            >
+              {HYBRID_MODES.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+            <label title={t('sim.chargingHint')}>
+              <input
+                type="checkbox"
+                checked={inputs.charging}
+                onChange={(e) => sim.setInputs({ charging: e.target.checked })}
+              />{' '}
+              {t('sim.charging')}
+            </label>
+          </div>
+        )}
         <div className="sim-row">
           <span>{t('sim.cruise')}</span>
           <input

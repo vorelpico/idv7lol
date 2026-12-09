@@ -266,6 +266,9 @@ export const en = {
     distributeV: 'Distribute vertically',
   },
   sim: {
+    hybridMode: 'eDrive mode',
+    charging: 'Charging',
+    chargingHint: 'Simulated charging cable: charges only in P at a standstill',
     filter: 'filter…',
     usedByTheme: 'used by theme',
     scenario: 'Scenario',

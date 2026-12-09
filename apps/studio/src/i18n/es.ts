@@ -274,6 +274,9 @@ export const es: Dictionary = {
     distributeV: 'Distribuir verticalmente',
   },
   sim: {
+    hybridMode: 'Modo eDrive',
+    charging: 'Carga',
+    chargingHint: 'Cable de carga simulado: solo carga en P y detenido',
     filter: 'filtrar…',
     usedByTheme: 'usadas por el tema',
     scenario: 'Escenario',

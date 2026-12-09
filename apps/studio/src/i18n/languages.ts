@@ -1,10 +1,11 @@
 // Kept apart from index.ts, which needs the UI store: the store reads the system language from here.
 
-export type Lang = 'en' | 'es' | 'ru' | 'ja' | 'zh';
+export type Lang = 'en' | 'cs' | 'es' | 'ru' | 'ja' | 'zh';
 
 /** The languages in the menu, by their own name, and the HTML `lang` each one sets. */
 export const LANGUAGES: { id: Lang; name: string; tag: string }[] = [
   { id: 'en', name: 'English', tag: 'en' },
+  { id: 'cs', name: 'Čeština', tag: 'cs' },
   { id: 'es', name: 'Español', tag: 'es' },
   { id: 'ru', name: 'Русский', tag: 'ru' },
   { id: 'ja', name: '日本語', tag: 'ja' },

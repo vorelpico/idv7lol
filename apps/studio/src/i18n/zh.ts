@@ -265,6 +265,9 @@ export const zh: Dictionary = {
     distributeV: '垂直分布',
   },
   sim: {
+    hybridMode: 'eDrive 模式',
+    charging: '充电',
+    chargingHint: '模拟充电线：仅在静止且处于 P 档时充电',
     filter: '筛选…',
     usedByTheme: '主题使用的',
     scenario: '场景',
