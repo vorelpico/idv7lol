@@ -9,6 +9,20 @@ Slova o stavu se v tomto dokumentu používají přesně v tomto významu:
 - **doloženo autorem**: tvrzení autora upstreamu, které jsme neověřili;
 - **ověřeno na 330e**: vyzkoušeno na mém autě. Zatím nic.
 
+## Cílové auto
+
+BMW 330e Touring G21 **před faceliftem (pre-LCI)**, první registrace 25. 4. 2022. Má dva
+samostatné displeje, 12,3" přístrojový štít (Live Cockpit Professional) a 10,25" centrální
+displej, a systém iDrive 7 (MGU). Tohle je údaj od uživatele; registrace odpovídá pre-LCI,
+protože LCI se vyrábí od 07/2022. **Ověřit** podle výbavy (FA) a data výroby. LCI se zakřiveným
+dvojdisplejem má iDrive 8, který idv7lol nepodporuje (`docs/compatibility/COMPATIBILITY.md`).
+
+Plochy v editoru:
+
+- **štít**: cíl `panel` rendereru `cluster-render`, 1920×720 (doloženo autorem na F98);
+- **centrál**: plocha naší aplikace, plátno kitu 1600×520 pod lištou záložek (`page.js`). Zbytek
+  10,25" displeje patří systému BMW.
+
 ## Rozhodnutí o základu
 
 Základem je fork **ALMSTRA/idv7lol**. Funkční editor budíků, kompilátor, validátor, simulátor
@@ -27,8 +41,13 @@ i aplikaci v autě nepřepisujeme. Doplníme tyto věci:
 4. **Čeština.** Lokalizace Studia (dnes EN/ES/RU/JA/ZH) a české znaky v atlasech písma pro auto.
    Atlasy dnes nemají ani jedno z `áčďéěíňóřšťúůýž`, stránka centrálu diakritiku odstraňuje
    (`page.js`, funkce `ascii`) a atlas budíků obsahuje převážně velká písmena.
-5. **Profil 330e** v simulátoru a v logice paliva. Simulátor má výchozí nádrž 59 l a
-   `fuel.js` velikost nádrže odhaduje, takže to musíme ověřit (viz chybějící údaje).
+5. **Profil 330e** v simulátoru a v logice paliva. Simulátor měl výchozí nádrž 59 l a nesimuloval
+   hybrid (SOC konstantní, motor běžel pořád). **Hotovo (otestováno na PC):** model PHEV
+   (`PARAMS_330E`: jízda na elektřinu s motorem na 0 ot/min, start motoru při kickdownu, rychlosti
+   a nízkém SOC, režimy Hybrid, Electric, Sport a Battery Control, rekuperace se záporným výkonem,
+   nabíjení v P) a scénáře `phev-electric`, `phev-hybrid-transition`, `phev-standstill-charging`
+   a `phev-data-loss`. Čísla jsou ilustrativní, nejsou to měření 330e. Logika paliva v `fuel.js`
+   zatím zůstává (viz chybějící údaje).
 6. **Tři návrhy**: Hybrid Daily, Electric Minimal a Sport.
 
 **Úprava továrního menu iDrive je mimo rozsah.** Žádný z prověřených projektů ji neumí ani

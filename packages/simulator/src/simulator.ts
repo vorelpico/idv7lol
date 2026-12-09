@@ -7,7 +7,13 @@ import {
   scenarioInputsAt,
   type Scenario,
 } from './scenarios.js';
-import { VehicleModel, type VehicleInputs, type VehicleParams } from './vehicle-model.js';
+import {
+  DEFAULT_PARAMS,
+  PARAMS_330E,
+  VehicleModel,
+  type VehicleInputs,
+  type VehicleParams,
+} from './vehicle-model.js';
 
 export type SimulatorMode = 'manual' | 'scenario' | 'replay';
 
@@ -36,6 +42,10 @@ export class Simulator {
   paused = false;
 
   private scenario: Scenario | null = null;
+  /** The plug-in hybrid parameters the 'phev' profile switches on. */
+  private readonly phevParams: Partial<VehicleParams>;
+  /** The options' own parameters, restored when the profile leaves 'phev'. */
+  private readonly baseParams: Partial<VehicleParams>;
   private scenarioTime = 0;
   private replayer: Replayer | null = null;
   private lastNow: number | null = null;
@@ -54,7 +64,10 @@ export class Simulator {
 
   constructor(opts: SimulatorOptions = {}) {
     this.bus = new SignalBus();
-    this.model = new VehicleModel(opts.params ?? {}, false);
+    this.phevParams = opts.params?.phev ? opts.params : PARAMS_330E;
+    this.baseParams = opts.params?.phev ? {} : { ...(opts.params ?? {}) };
+    const phev = opts.profileId === 'phev' && !opts.params?.phev;
+    this.model = new VehicleModel({ ...(phev ? PARAMS_330E : {}), ...(opts.params ?? {}) }, false);
     this.publisher = new SignalPublisher(opts.profileId);
     this.physicsStep = opts.physicsStep ?? 1 / 120;
     this.wallClock = opts.wallClock ?? (() => new Date());
@@ -93,8 +106,17 @@ export class Simulator {
     this.publisher.faults.latencyMs = Math.max(0, ms);
   }
 
+  /**
+   * The profile also picks the drivetrain: 'phev' simulates a plug-in hybrid (330e values, see
+   * PARAMS_330E) unless the options gave one; any other profile has none.
+   */
   setProfile(id: string): void {
     this.publisher.setProfile(id);
+    const phev = this.publisher.profile.id === 'phev';
+    if (phev === !!this.model.params.phev) return;
+    this.model.params = { ...DEFAULT_PARAMS, ...this.baseParams, ...(phev ? this.phevParams : {}) };
+    if (!phev) this.model.params.phev = null;
+    this.model.state.engineOn = !phev;
   }
 
   /* ----- scenarios and replay ----- */
@@ -105,6 +127,7 @@ export class Simulator {
     this.scenario = sc;
     this.scenarioTime = 0;
     this.mode = 'scenario';
+    if (sc.profileId) this.setProfile(sc.profileId);
     this.model.reset(sc.cold);
     this.publisher.faults.dropped.clear();
     this.publisher.faults.commLoss = false;

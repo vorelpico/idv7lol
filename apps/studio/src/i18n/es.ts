@@ -776,6 +776,22 @@ export const ES_SCENARIOS: Record<string, [string, string]> = {
     'Falla de comunicación',
     'Todos los datos del auto se detienen 6 segundos; el diseño debe caer a respaldo y recuperarse.',
   ],
+  'phev-electric': [
+    'Híbrido enchufable: conducción eléctrica',
+    'Modo eléctrico en ciudad: el motor sigue apagado (0 rpm), la batería se descarga, al frenar y al soltar el acelerador recupera.',
+  ],
+  'phev-hybrid-transition': [
+    'Híbrido enchufable: arranca el motor, Hybrid / Sport / Electric',
+    'En Hybrid sale en eléctrico, un kickdown arranca el motor, Sport lo mantiene encendido y Electric lo vuelve a parar.',
+  ],
+  'phev-standstill-charging': [
+    'Híbrido enchufable: P/R/N/D, carga y reposo',
+    'Parado pasa por P, R, N y D; luego apagado y cargando en P; al final el coche se duerme y no envía nada.',
+  ],
+  'phev-data-loss': [
+    'Híbrido enchufable: datos de batería perdidos',
+    'La carga y la potencia se pierden (sin la app eDrive) y luego todos los datos llegan tarde; los widgets deben mostrar «—», no el último valor.',
+  ],
 };
 
 /** Spanish names of the vehicle profiles, by id. */

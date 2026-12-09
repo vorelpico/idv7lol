@@ -733,6 +733,22 @@ export const ZH_SCENARIOS: Record<string, [string, string]> = {
   'drive-modes': ['驾驶模式', '行驶中依次切换 ECO PRO、COMFORT、SPORT 和 SPORT+；测试调色板切换。'],
   'signal-loss': ['信号丢失', '机油温度、增压和车速信号丢失后恢复；展示无数据时的显示方式。'],
   'comm-failure': ['通信故障', '所有车辆数据停止 6 秒；布局应切换到无数据显示并恢复。'],
+  'phev-electric': [
+    '插电混动：纯电行驶',
+    '城市中的纯电模式：发动机保持关闭（0 rpm），电池电量下降，制动和滑行时回收能量。',
+  ],
+  'phev-hybrid-transition': [
+    '插电混动：发动机启动，Hybrid / Sport / Electric',
+    'Hybrid 模式下纯电起步，深踩油门启动发动机，Sport 保持运转，Electric 再次熄火。',
+  ],
+  'phev-standstill-charging': [
+    '插电混动：P/R/N/D、充电、休眠',
+    '静止时切换 P、R、N、D；然后熄火并在 P 档充电；最后车辆休眠，不再发送数据。',
+  ],
+  'phev-data-loss': [
+    '插电混动：电池数据丢失',
+    '电量和功率中断（未安装 eDrive 应用），随后所有数据延迟到达；组件应显示“—”，而不是最后的数值。',
+  ],
 };
 
 /** Simplified Chinese names of the vehicle profiles, by id. */

@@ -21,6 +21,8 @@ export interface Scenario {
   loop: boolean;
   /** Start from a cold engine. */
   cold: boolean;
+  /** Vehicle profile the scenario needs (the simulator switches to it), e.g. 'phev'. */
+  profileId?: string;
   keyframes: ScenarioKeyframe[];
 }
 
@@ -228,6 +230,134 @@ export const SCENARIOS: readonly Scenario[] = [
       K(10, {}, { commLoss: true }),
       K(16, {}, { commLoss: false }),
       K(30, { throttle: 0.5 }),
+    ],
+  },
+  {
+    id: 'phev-electric',
+    name: 'Plug-in hybrid: electric driving',
+    description:
+      'Electric mode in town: the engine stays off (0 rpm), the battery drains, braking and coasting recuperate.',
+    duration: 60,
+    loop: true,
+    cold: false,
+    profileId: 'phev',
+    keyframes: [
+      K(0, {
+        hybridMode: 'ELECTRIC',
+        driveMode: 'COMFORT',
+        gearPosition: 'D',
+        throttle: 0,
+        brake: 0,
+      }),
+      K(2, { throttle: 0.45 }),
+      K(12, { throttle: 0.15 }),
+      K(20, { throttle: 0, brake: 0 }),
+      K(26, { brake: 0.5 }),
+      K(32, { brake: 0, throttle: 0.3 }),
+      K(44, { throttle: 0 }),
+      K(48, { brake: 0.7 }),
+      K(54, { brake: 0, throttle: 0 }),
+      K(60, { throttle: 0 }),
+    ],
+  },
+  {
+    id: 'phev-hybrid-transition',
+    name: 'Plug-in hybrid: engine starts, Hybrid / Sport / Electric',
+    description:
+      'Hybrid mode pulls away electrically, a kickdown starts the engine, Sport keeps it on, Electric stops it again.',
+    duration: 70,
+    loop: true,
+    cold: false,
+    profileId: 'phev',
+    keyframes: [
+      K(0, {
+        hybridMode: 'HYBRID',
+        driveMode: 'COMFORT',
+        gearPosition: 'D',
+        throttle: 0.3,
+        brake: 0,
+      }),
+      K(10, { throttle: 0.3 }, { ease: false }),
+      K(11, { throttle: 0.9 }, { ease: false }),
+      K(18, { throttle: 0.3 }),
+      K(30, { hybridMode: 'SPORT', driveMode: 'SPORT', gearMode: 'S' }, { ease: false }),
+      K(
+        45,
+        { hybridMode: 'ELECTRIC', driveMode: 'COMFORT', gearMode: 'D', throttle: 0.2 },
+        { ease: false },
+      ),
+      K(60, { brake: 0.4, throttle: 0 }),
+      K(70, { brake: 0 }),
+    ],
+  },
+  {
+    id: 'phev-standstill-charging',
+    name: 'Plug-in hybrid: P/R/N/D, charging, sleep',
+    description:
+      'At a standstill through P, R, N and D; then switched off and charging in P; at the end the car falls asleep and sends nothing.',
+    duration: 60,
+    loop: true,
+    cold: false,
+    profileId: 'phev',
+    keyframes: [
+      K(
+        0,
+        {
+          hybridMode: 'HYBRID',
+          ignition: true,
+          gearPosition: 'P',
+          throttle: 0,
+          brake: 0.3,
+          charging: false,
+        },
+        { commLoss: false },
+      ),
+      K(5, { gearPosition: 'R' }, { ease: false }),
+      K(10, { gearPosition: 'N' }, { ease: false }),
+      K(15, { gearPosition: 'D' }, { ease: false }),
+      K(20, { gearPosition: 'P' }, { ease: false }),
+      K(24, { ignition: false, charging: true }, { ease: false }),
+      K(50, { charging: false }, { ease: false, commLoss: true }),
+      K(60, {}),
+    ],
+  },
+  {
+    id: 'phev-data-loss',
+    name: 'Plug-in hybrid: battery data lost',
+    description:
+      'The charge and power stop (no eDrive app), then all data arrives late; widgets must show "—", not the last value.',
+    duration: 40,
+    loop: true,
+    cold: false,
+    profileId: 'phev',
+    keyframes: [
+      K(
+        0,
+        { hybridMode: 'HYBRID', gearPosition: 'D', throttle: 0.35 },
+        {
+          faults: {
+            'hybrid.battery.soc': false,
+            'hybrid.battery.power': false,
+            'hybrid.electric.range': false,
+          },
+        },
+      ),
+      K(8, {}, { faults: { 'hybrid.battery.soc': true, 'hybrid.battery.power': true } }),
+      K(18, {}, { faults: { 'hybrid.electric.range': true } }),
+      K(
+        26,
+        {},
+        {
+          faults: {
+            'hybrid.battery.soc': false,
+            'hybrid.battery.power': false,
+            'hybrid.electric.range': false,
+          },
+          commLoss: true,
+        },
+      ),
+      K(32, {}, { commLoss: false }),
+      K(40, { throttle: 0.35 }),
     ],
   },
 ];

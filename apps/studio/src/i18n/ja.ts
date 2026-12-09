@@ -774,6 +774,22 @@ export const JA_SCENARIOS: Record<string, [string, string]> = {
     '通信障害',
     '車両からのデータがすべて 6 秒間止まります。レイアウトがフォールバックし、復帰することを確認します。',
   ],
+  'phev-electric': [
+    'PHEV：電気走行',
+    '市街地のエレクトリックモード：エンジンは停止（0 rpm）、バッテリーが減り、ブレーキと惰性走行で回生します。',
+  ],
+  'phev-hybrid-transition': [
+    'PHEV：エンジン始動、Hybrid / Sport / Electric',
+    'Hybrid では電気で発進し、キックダウンでエンジンが始動、Sport では常時稼働、Electric で再び停止します。',
+  ],
+  'phev-standstill-charging': [
+    'PHEV：P/R/N/D、充電、スリープ',
+    '停車中に P、R、N、D を切り替え、オフにして P で充電、最後に車がスリープして何も送らなくなります。',
+  ],
+  'phev-data-loss': [
+    'PHEV：バッテリーデータの喪失',
+    '充電量と出力が途絶え（eDrive アプリなし）、その後すべてのデータが遅れて届きます。ウィジェットは最後の値ではなく「—」を表示する必要があります。',
+  ],
 };
 
 /** Japanese names of the vehicle profiles, by id. */

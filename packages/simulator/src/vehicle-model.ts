@@ -8,6 +8,64 @@ import type { DriveMode } from '@idv7lol/theme-schema';
 
 export type GearMode = 'D' | 'S' | 'M';
 export type GearPosition = 'P' | 'R' | 'N' | 'D';
+/** A plug-in hybrid's eDrive mode, as the catalog's hybrid.mode names it. */
+export type HybridMode = 'HYBRID' | 'ELECTRIC' | 'SPORT' | 'BATTERY_CONTROL';
+
+/**
+ * A plug-in hybrid's drivetrain for the simulator. Illustrative numbers that make a preview behave
+ * like such a car (the engine stops and starts, the battery drains and recuperates); they are NOT
+ * measured data of any car and must not be shown as such.
+ */
+export interface PhevParams {
+  /** Battery energy between 0 and 100 % of the displayed charge, kWh. */
+  batteryKwh: number;
+  /** Electric drive power at full throttle, kW (at the battery). */
+  electricKw: number;
+  /** Most recuperation, kW (at the battery). */
+  recupKw: number;
+  /** Electric mode: the engine starts above this speed, km/h. */
+  electricMaxKmh: number;
+  /** Hybrid mode: the engine starts above this speed, km/h. */
+  hybridEvMaxKmh: number;
+  /** Hybrid mode: the engine starts above this throttle, 0..1. */
+  hybridEvMaxThrottle: number;
+  /** Below this charge the engine runs in every mode, %. */
+  minSoc: number;
+  /** Electric range on a full battery, km (for the simulated range only). */
+  rangeFullKm: number;
+  /** AC charging power, kW. */
+  chargeKw: number;
+  /** On-board draw with the car on (12 V, pumps, climate), kW. */
+  auxKw: number;
+}
+
+/**
+ * Simulator values for a BMW 330e G20/G21 preview. Tank and battery as the project's brief assumes
+ * them (to be checked against the car's papers); the rest is illustrative.
+ */
+export const PHEV_330E: PhevParams = {
+  // (idrive7-apps' eDrive README gives 12 kWh as the battery's size; less of it is usable)
+  batteryKwh: 10.5,
+  electricKw: 80,
+  recupKw: 50,
+  electricMaxKmh: 140,
+  hybridEvMaxKmh: 110,
+  hybridEvMaxThrottle: 0.6,
+  minSoc: 6,
+  rangeFullKm: 55,
+  chargeKw: 3.6,
+  auxKw: 0.6,
+};
+
+/** Vehicle parameters for a 330e preview: four-cylinder turbo, 8-speed, 40 l tank (unverified). */
+export const PARAMS_330E: Partial<VehicleParams> = {
+  redlineRpm: 6500,
+  coldRedlineRpm: 4500,
+  tankLitres: 40,
+  topSpeed: 230,
+  peakBoost: 1.2,
+  phev: PHEV_330E,
+};
 
 export interface VehicleParams {
   /** Idle speed, rpm. */
@@ -37,6 +95,8 @@ export interface VehicleParams {
   peakBoost: number;
   /** Has a traction battery. */
   hybrid: boolean;
+  /** A plug-in hybrid drivetrain (engine stops and starts, battery drains and charges); null: none. */
+  phev: PhevParams | null;
   /** Mass-like time constant for engine speed changes, seconds. */
   rpmTau: number;
 }
@@ -56,6 +116,7 @@ export const DEFAULT_PARAMS: VehicleParams = {
   turbo: true,
   peakBoost: 1.4,
   hybrid: false,
+  phev: null,
   rpmTau: 0.12,
 };
 
@@ -78,6 +139,10 @@ export interface VehicleInputs {
   handbrake: boolean;
   cruiseSpeed: number;
   outsideTemp: number;
+  /** Plug-in hybrid: the eDrive mode (the simulator's car; changing it changes no real car). */
+  hybridMode: HybridMode;
+  /** Plug-in hybrid: the charging cable is in and charging (only at a standstill in P). */
+  charging: boolean;
 }
 
 export const DEFAULT_INPUTS: VehicleInputs = {
@@ -95,6 +160,8 @@ export const DEFAULT_INPUTS: VehicleInputs = {
   handbrake: false,
   cruiseSpeed: 0,
   outsideTemp: 18,
+  hybridMode: 'HYBRID',
+  charging: false,
 };
 
 export interface VehicleState {
@@ -118,7 +185,12 @@ export interface VehicleState {
   accelLat: number;
   steeringAngle: number;
   hybridSoc: number;
+  /** Battery power, kW: + the battery gives power, - it takes it (recuperation, charging). */
   hybridPower: number;
+  /** The combustion engine runs (always while on, without a plug-in hybrid drivetrain). */
+  engineOn: boolean;
+  /** Plug-in hybrid: when the engine last started or stopped (for its minimum on time). */
+  engineSwitchAt: number;
   /** Seconds since the model started. */
   time: number;
   /** Turn-signal lamp phase (true = lit). */
@@ -148,6 +220,8 @@ export function initialState(params: VehicleParams, cold = true): VehicleState {
     steeringAngle: 0,
     hybridSoc: 68,
     hybridPower: 0,
+    engineOn: !params.phev,
+    engineSwitchAt: -100,
     time: 0,
     blinkPhase: false,
     lastShiftAt: -10,
@@ -194,7 +268,9 @@ export class VehicleModel {
     const moving = i.gearPosition === 'D' || i.gearPosition === 'R';
 
     if (!i.ignition) {
-      // ignition off: everything winds down
+      // ignition off: everything winds down (a plug-in hybrid may charge meanwhile)
+      s.engineOn = false;
+      if (p.phev) this.stepPhevBattery(p.phev, 0, 0, false, dt);
       s.rpm = approach(s.rpm, 0, 0.6, dt);
       s.speed = Math.max(
         0,
@@ -233,21 +309,42 @@ export class VehicleModel {
       }
     }
 
+    // --- Plug-in hybrid: does the engine run?
+    if (p.phev) {
+      const want = this.phevEngineWanted(p.phev, throttle, moving);
+      // a started engine runs at least 8 s, a stopped one stays off 3 s (no hunting)
+      const hold = s.engineOn ? 8 : 3;
+      if (want !== s.engineOn && s.time - s.engineSwitchAt > hold) {
+        s.engineOn = want;
+        s.engineSwitchAt = s.time;
+      }
+    } else {
+      s.engineOn = true;
+    }
+
     // --- Engine speed target
     const limiter = this.redline;
     let rpmTarget: number;
-    if (!moving || s.speed < 3) {
+    if (!s.engineOn) {
+      rpmTarget = 0;
+    } else if (!moving || s.speed < 3) {
       rpmTarget = p.idleRpm + throttle * (limiter - p.idleRpm);
       if (moving && throttle > 0 && s.speed < 3) rpmTarget = Math.max(rpmTarget, 1400);
     } else {
       rpmTarget = this.rpmForSpeed(s.speed, Math.max(1, s.gear));
       if (rpmTarget > limiter) rpmTarget = limiter - 40 + Math.sin(s.time * 50) * 40; // bouncing off the limiter
     }
-    s.rpm = approach(s.rpm, rpmTarget, p.rpmTau, dt);
+    s.rpm = approach(s.rpm, rpmTarget, s.engineOn ? p.rpmTau : 0.4, dt);
+    if (!s.engineOn && s.rpm < 50) s.rpm = 0;
 
     // --- Longitudinal dynamics
     let accel = 0;
-    if (moving && throttle > 0 && s.rpm < limiter - 20) {
+    if (moving && throttle > 0 && !s.engineOn && p.phev) {
+      // electric only: the motor's torque, the same from standstill, fading with speed
+      const fade = clamp(1 - s.speed / (p.phev.electricMaxKmh * 1.3), 0.15, 1);
+      accel += p.peakAccel * 0.6 * throttle * fade;
+      if (i.gearPosition === 'R') accel *= 0.5;
+    } else if (moving && throttle > 0 && s.rpm < limiter - 20) {
       // Torque curve: strong mid-range, tapering at the top; weaker in high gears.
       const rpmNorm = clamp(s.rpm / p.redlineRpm, 0, 1);
       const torque = 0.55 + 0.45 * Math.sin(Math.PI * clamp(rpmNorm * 1.1, 0, 1));
@@ -274,8 +371,10 @@ export class VehicleModel {
     const km = (s.speed / 3600) * dt;
     s.odometerKm += km;
     s.tripKm += km;
-    const load = clamp(throttle * 0.8 + (s.rpm / p.redlineRpm) * 0.2, 0, 1);
-    const lph = p.idleLph + (p.fullLoadLph - p.idleLph) * load * (s.speed > 2 ? 1 : 0.4);
+    const load = s.engineOn ? clamp(throttle * 0.8 + (s.rpm / p.redlineRpm) * 0.2, 0, 1) : 0;
+    const lph = s.engineOn
+      ? p.idleLph + (p.fullLoadLph - p.idleLph) * load * (s.speed > 2 ? 1 : 0.4)
+      : 0;
     const litres = (lph / 3600) * dt;
     s.fuelLitres = Math.max(0, s.fuelLitres - litres);
     s.tripLitres += litres;
@@ -283,7 +382,9 @@ export class VehicleModel {
     s.instantConsumption = approach(s.instantConsumption, clamp(instant, 0, 60), 0.5, dt);
 
     // --- Boost
-    if (p.turbo) {
+    if (p.turbo && !s.engineOn) {
+      s.boost = approach(s.boost, 0, 0.3, dt);
+    } else if (p.turbo) {
       const spool = clamp((s.rpm - 1500) / 2000, 0, 1);
       const target =
         throttle > 0.1
@@ -295,15 +396,27 @@ export class VehicleModel {
     }
 
     // --- Thermals
+    if (!s.engineOn) this.cool(dt);
     const heat = 0.3 + load * 1.2 + (s.speed > 2 ? 0.2 : 0);
-    s.coolantTemp = approach(s.coolantTemp, 88 + load * 8, 90 / heat, dt);
-    s.oilTemp = approach(s.oilTemp, 92 + load * 28 - (s.speed > 120 ? 4 : 0), 220 / heat, dt);
-    s.transmissionTemp = approach(s.transmissionTemp, 70 + load * 25, 260 / heat, dt);
+    if (s.engineOn) {
+      s.coolantTemp = approach(s.coolantTemp, 88 + load * 8, 90 / heat, dt);
+      s.oilTemp = approach(s.oilTemp, 92 + load * 28 - (s.speed > 120 ? 4 : 0), 220 / heat, dt);
+    }
+    s.transmissionTemp = approach(
+      s.transmissionTemp,
+      s.engineOn ? 70 + load * 25 : 55,
+      260 / heat,
+      dt,
+    );
     s.intakeTemp = approach(s.intakeTemp, i.outsideTemp + 6 + Math.max(0, s.boost) * 18, 8, dt);
-    s.batteryVoltage = approach(s.batteryVoltage, s.rpm > 400 ? 14.3 - load * 0.3 : 12.3, 2, dt);
+    // a plug-in hybrid's DC/DC keeps the 12 V up with the engine off
+    const charging12 = s.rpm > 400 || !!p.phev;
+    s.batteryVoltage = approach(s.batteryVoltage, charging12 ? 14.3 - load * 0.3 : 12.3, 2, dt);
 
     // --- Hybrid
-    if (p.hybrid) {
+    if (p.phev) {
+      this.stepPhevBattery(p.phev, throttle, brake, moving, dt);
+    } else if (p.hybrid) {
       const power =
         throttle > 0.05 ? throttle * 80 : brake > 0.05 ? -brake * 60 : s.speed > 2 ? -6 : 0;
       s.hybridPower = approach(s.hybridPower, power, 0.4, dt);
@@ -312,6 +425,58 @@ export class VehicleModel {
 
     // --- Lamps
     s.blinkPhase = Math.floor(s.time / 0.4) % 2 === 0;
+  }
+
+  /** Plug-in hybrid: whether the engine should run now. */
+  private phevEngineWanted(ph: PhevParams, throttle: number, moving: boolean): boolean {
+    const s = this.state;
+    const mode = this.inputs.hybridMode;
+    if (s.hybridSoc <= ph.minSoc) return true;
+    if (mode === 'SPORT') return true;
+    if (mode === 'BATTERY_CONTROL') return moving && s.speed > 5;
+    if (mode === 'ELECTRIC') return s.speed > ph.electricMaxKmh || throttle > 0.95;
+    // HYBRID
+    return s.speed > ph.hybridEvMaxKmh || throttle > ph.hybridEvMaxThrottle;
+  }
+
+  /** Plug-in hybrid: battery power (+ out, - in) and charge for this step. */
+  private stepPhevBattery(
+    ph: PhevParams,
+    throttle: number,
+    brake: number,
+    moving: boolean,
+    dt: number,
+  ): void {
+    const s = this.state;
+    const i = this.inputs;
+    let kw: number;
+    if (i.charging && s.speed < 1 && i.gearPosition === 'P') {
+      kw = s.hybridSoc < 100 ? -ph.chargeKw : 0;
+    } else if (!i.ignition) {
+      kw = 0;
+    } else if (brake > 0.05 && s.speed > 3) {
+      kw = -ph.recupKw * brake * clamp(s.speed / 30, 0, 1);
+    } else if (moving && throttle < 0.02 && s.speed > 10) {
+      kw = -Math.min(8, s.speed * 0.08); // coasting: light recuperation
+    } else if (!s.engineOn && moving) {
+      kw = ph.electricKw * throttle + ph.auxKw;
+    } else if (s.engineOn && i.hybridMode === 'BATTERY_CONTROL') {
+      kw = -6; // the engine charges the battery
+    } else if (s.engineOn && throttle > 0.8) {
+      kw = ph.electricKw * 0.5 * throttle; // electric boost with the engine
+    } else {
+      kw = ph.auxKw;
+    }
+    s.hybridPower = approach(s.hybridPower, kw, 0.4, dt);
+    s.hybridSoc = clamp(s.hybridSoc - ((s.hybridPower * dt) / 3600 / ph.batteryKwh) * 100, 0, 100);
+  }
+
+  /** Plug-in hybrid: the simulated electric range at this charge, km. */
+  electricRangeKm(): number {
+    const ph = this.params.phev;
+    if (!ph) return Math.round(this.state.hybridSoc * 0.45);
+    const usable = Math.max(0, this.state.hybridSoc - ph.minSoc) / (100 - ph.minSoc);
+    return usable * ph.rangeFullKm;
   }
 
   private cool(dt: number): void {
